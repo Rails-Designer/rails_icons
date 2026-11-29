@@ -29,6 +29,3 @@ git commit -m "Bump version for $VERSION"
 git push
 git tag v$VERSION
 git push --tags
-
-bundle exec rake build
-gem push "pkg/rails_icons-$VERSION.gem"
