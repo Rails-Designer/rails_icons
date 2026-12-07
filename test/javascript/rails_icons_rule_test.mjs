@@ -94,6 +94,7 @@ const ICON_MANIFEST = {
   libraries: {
     animated: {
       default_variant: null,
+      variant_less: true,
       variants: {
         default: { names: ["bouncing-dots", "faded-spinner"] }
       }
@@ -110,6 +111,12 @@ const ICON_MANIFEST = {
       variants: {
         solid: { path: "icons/mixed/solid" }
       }
+    },
+    direct: {
+      default_variant: null,
+      variants: {
+        default: { path: "icons/direct" }
+      }
     }
   }
 }
@@ -125,6 +132,7 @@ async function loadRule() {
   mkdirSync(join(projectRoot, "icons", "heroicons", "outline"), { recursive: true })
   mkdirSync(join(projectRoot, "icons", "heroicons", "solid"), { recursive: true })
   mkdirSync(join(projectRoot, "icons", "mixed", "solid"), { recursive: true })
+  mkdirSync(join(projectRoot, "icons", "direct"), { recursive: true })
 
   for (const iconName of ["check", "search"]) {
     writeFileSync(join(projectRoot, "icons", "heroicons", "outline", `${iconName}.svg`), "<svg/>")
@@ -135,6 +143,7 @@ async function loadRule() {
   }
 
   writeFileSync(join(projectRoot, "icons", "mixed", "solid", "only.svg"), "<svg/>")
+  writeFileSync(join(projectRoot, "icons", "direct", "check.svg"), "<svg/>")
 
   const ruleModule = await import(pathToFileURL(join(ruleDirectory, "rails-icons.mjs")).href)
 
@@ -197,7 +206,7 @@ test("accepts string library and from values", async () => {
   assert.deepEqual(withLibrary, [])
 })
 
-test("skips libraries without a known default variant", async () => {
+test("reports a library whose default variant is unavailable", async () => {
   const rule = await loadRule()
   const withoutDefault = rule.check({
     value: document(new ERBContentNode(iconCall("missing", { library: "mixed" })))
@@ -209,7 +218,8 @@ test("skips libraries without a known default variant", async () => {
     })))
   })
 
-  assert.deepEqual(withoutDefault, [])
+  assert.equal(withoutDefault.length, 1)
+  assert.match(withoutDefault[0].message, /Default variant "outline" for mixed is not available/)
   assert.deepEqual(withExplicitVariant, [])
 })
 
@@ -250,13 +260,32 @@ test("validates animated icon names", async () => {
   assert.match(unknownOffenses[0].message, /animated\/default/)
 })
 
-test("skips dynamic names, unknown libraries, and silent tags", async () => {
+test("skips dynamic names and silent tags", async () => {
   const rule = await loadRule()
   const dynamicName = new ERBContentNode(iconCall(new LocalVariableReadNode("name")))
-  const unknownLibrary = new ERBContentNode(iconCall("check", { library: "missing" }))
   const silentTag = new ERBContentNode(iconCall("chek"), "<%")
 
-  assert.deepEqual(rule.check({ value: document(dynamicName, unknownLibrary, silentTag) }), [])
+  assert.deepEqual(rule.check({ value: document(dynamicName, silentTag) }), [])
+})
+
+test("reports an unknown library with a suggestion", async () => {
+  const rule = await loadRule()
+  const offenses = rule.check({
+    value: document(new ERBContentNode(iconCall("check", { library: "heroicon" })))
+  })
+
+  assert.equal(offenses.length, 1)
+  assert.match(offenses[0].message, /Unknown icon library "heroicon"/)
+  assert.match(offenses[0].message, /"heroicons"/)
+})
+
+test("accepts the . variant for a library with direct icons", async () => {
+  const rule = await loadRule()
+  const offenses = rule.check({
+    value: document(new ERBContentNode(iconCall("check", { library: "direct", variant: "." })))
+  })
+
+  assert.deepEqual(offenses, [])
 })
 
 test("skips dynamic options and spread arguments", async () => {

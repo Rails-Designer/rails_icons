@@ -76,6 +76,7 @@ class HerbCatalogTest < ActiveSupport::TestCase
 
     data = catalog.to_h
 
+    assert data["libraries"]["simple_icons"]["variant_less"]
     assert_equal "vendor/simple_icons",
       data["libraries"]["simple_icons"]["variants"]["default"]["path"]
   end
@@ -95,6 +96,7 @@ class HerbCatalogTest < ActiveSupport::TestCase
     animated = data["libraries"]["animated"]
 
     assert_nil animated["default_variant"]
+    assert animated["variant_less"]
     assert_equal RailsIcons::Herb::Catalog::ANIMATED_ICONS.sort,
       animated["variants"]["default"]["names"]
   end

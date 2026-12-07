@@ -19,10 +19,6 @@ module RailsIcons
 
       attr_reader :warnings
 
-      def self.path = new.path
-
-      def self.write! = new.write!
-
       def initialize(root: nil)
         @root = Pathname.new((root || RailsIcons.config.base_path || Dir.pwd).to_s).expand_path
         @warnings = []
@@ -75,10 +71,14 @@ module RailsIcons
           variants = variants_for(path)
           next if variants.empty?
 
-          result[name] = {
-            "default_variant" => default_variant_for(name, variants),
+          details = {
+            "default_variant" => default_variant_for(name),
             "variants" => variants
           }
+
+          details["variant_less"] = true if custom_path_for(name)
+
+          result[name] = details
         end
 
         result["animated"] = animated_library
@@ -213,15 +213,12 @@ module RailsIcons
         end
       end
 
-      def default_variant_for(name, variants)
-        return nil if variants.keys == ["default"]
-
+      def default_variant_for(name)
         library_config = library_config(name)
         variant = config_value(library_config, :default_variant)
-        variant ||= config_value(library_config, "default_variant")
-        variant = string_or_nil(variant)
+        variant = config_value(library_config, "default_variant") if variant.nil?
 
-        variants.key?(variant) ? variant : nil
+        string_or_nil(variant)
       end
 
       def config_value(config, key)
@@ -237,10 +234,30 @@ module RailsIcons
       def animated_library
         {
           "default_variant" => nil,
+          "variant_less" => true,
           "variants" => {
-            "default" => {"names" => ANIMATED_ICONS.sort}
+            "default" => {"names" => animated_icon_names}
           }
         }
+      end
+
+      def animated_icon_names
+        path = animated_assets_path
+        return ANIMATED_ICONS.sort unless path&.directory?
+
+        path.children
+          .select { |child| child.file? && child.extname == ".svg" }
+          .map { |child| child.basename(".svg").to_s }
+          .sort
+      end
+
+      def animated_assets_path
+        spec = Gem.loaded_specs["icons"]
+        return unless spec
+
+        Pathname.new(spec.full_gem_path).join("lib/icons/assets/animated")
+      rescue
+        nil
       end
 
       def icons_path
@@ -268,7 +285,8 @@ module RailsIcons
       def string_or_nil(value)
         return if value.nil?
 
-        value.to_s
+        string = value.to_s
+        string.empty? ? nil : string
       end
 
       def deep_sort(value)

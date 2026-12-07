@@ -256,50 +256,37 @@ rails generate rails_icons:sync --library=my_icons
 
 ## Herb linter
 
-[Herb](https://herb-tools.dev) can validate `icon` calls in your views with a custom linter rule. Generate the rule and its manifest, then commit both files:
+[Herb](https://herb-tools.dev) can validate `icon` calls in your views. Generate the rule and manifest, then commit both:
 
 ```bash
 rails generate rails_icons:herb
 ```
 
-The generator writes:
-
-- `.herb/icons.json`: the icon library and variant paths, plus the configured defaults
-- `.herb/rules/rails-icons.mjs`: the custom rule Herb loads automatically
-
-Run the linter with `npx`:
+This writes `.herb/icons.json` (library and variant paths plus configured defaults) and `.herb/rules/rails-icons.mjs` (the custom rule Herb loads automatically). Run the linter with `npx`:
 
 ```bash
 npx @herb-tools/linter app/views
 ```
 
-Or add the `herb` gem and run:
+Or use the `herb` gem, which delegates to `@herb-tools/linter` and needs Node.js:
 
 ```bash
 bundle exec herb lint app/views
 ```
 
-The rule reports unknown icon names and variants. It suggests alternatives for names that do not match. It resolves `library:`, its `from:` alias and `variant:`. It falls back to the configured defaults and skips dynamic values.
+The rule reports unknown icon names, libraries and variants with suggestions. It resolves `library:`, `from:` and `variant:`, skips dynamic values and uses the configured defaults. Missing icons fail the linter and CI by default. It also runs in the [Herb language server](https://herb-tools.dev/projects/language-server).
 
-The same rule runs in the [Herb language server](https://herb-tools.dev/projects/language-server), so editors show the warnings inline.
-
-Re-run the generator after you change libraries, variants, or defaults. Adding individual SVG files needs no regeneration. Set the framework and, optionally, the rule severity in `.herb.yml`:
+Re-run the generator after changing libraries, variants or defaults and after upgrading Rails Icons. Adding SVG files needs no regeneration. Set the framework in `.herb.yml`:
 
 ```yaml
 framework: actionview
-
-linter:
-  rules:
-    rails-icons:
-      severity: error
 ```
+
+To report warnings instead of errors, set `linter.rules.rails-icons.severity: warning`. Requires `@herb-tools/linter` 0.8 or later.
 
 
 ## Projects using Rails Icons
 
-- [Rails Designer UI Components](https://railsdesigner.com/components/) — The first professionally-designed UI components library for Ruby on Rails apps
-- [Chirp Form](https://chirpform.com/) — Add forms to any site. Display responses anywhere
-- [Seal Static](https://sealstatic.com/) — Host sites for every need
 - [Spinal CMS](https://spinalcms.com/) — Minimal and beautiful CMS for static site generators
 
 

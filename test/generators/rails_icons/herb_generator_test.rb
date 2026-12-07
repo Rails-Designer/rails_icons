@@ -28,6 +28,13 @@ class HerbGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "does not write anything in pretend mode" do
+    run_generator %w[--pretend]
+
+    refute File.exist?(File.join(destination_root, ".herb/icons.json"))
+    refute File.exist?(File.join(destination_root, ".herb/rules/rails-icons.mjs"))
+  end
+
   test "does not write into the application root" do
     run_generator
 

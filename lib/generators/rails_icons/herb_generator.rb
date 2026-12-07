@@ -11,23 +11,13 @@ module RailsIcons
     desc "Write the Herb manifest and custom rule for validating icon names."
 
     def write_manifest
-      identical = File.exist?(catalog.path) && File.read(catalog.path) == catalog.content
-      catalog.write!
+      create_file RailsIcons::Herb::Catalog::MANIFEST_PATH, catalog.content
 
-      say_status(identical ? :identical : :create, relative_path(catalog.path))
+      catalog.warnings.each { |warning| say_status :skip, warning }
     end
 
     def write_rule
-      content = File.read(File.expand_path("templates/rails-icons.mjs", __dir__))
-      destination = File.join(destination_root, RailsIcons::Herb::Catalog::RULE_PATH)
-
-      if File.exist?(destination) && File.read(destination) == content
-        say_status :identical, RailsIcons::Herb::Catalog::RULE_PATH
-      else
-        FileUtils.mkdir_p(File.dirname(destination))
-        File.write(destination, content)
-        say_status :create, RailsIcons::Herb::Catalog::RULE_PATH
-      end
+      copy_file "rails-icons.mjs", RailsIcons::Herb::Catalog::RULE_PATH
     end
 
     def print_instructions
@@ -36,17 +26,14 @@ module RailsIcons
       say "  1. Run the linter: npx @herb-tools/linter app/views"
       say "  2. Commit .herb/icons.json and .herb/rules/rails-icons.mjs"
       say ""
-      say "The language server picks up the custom rule automatically. Re-run this generator after syncing icons."
+      say "The language server picks up the custom rule automatically. Missing icons fail the linter by default."
+      say "Re-run this generator after syncing icons or upgrading Rails Icons."
     end
 
     private
 
     def catalog
       @catalog ||= RailsIcons::Herb::Catalog.new(root: destination_root)
-    end
-
-    def relative_path(path)
-      Pathname.new(path).relative_path_from(Pathname.new(destination_root)).to_s
     end
   end
 end
