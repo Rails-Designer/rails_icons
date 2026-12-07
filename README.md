@@ -2,7 +2,7 @@
 
 Add any icon library to a Rails app. Rails Icons has first-party support for a [handful of libraries](#first-party-libraries). It is library agnostic so it can be used with any icon library using the same interface. Rails Icons is a Rails gem for the [Icons Ruby gem](https://github.com/Rails-Designer/icons).
 
-![Rails Icons - A collection of icons from popular libraries like Feather, Lucide, and Heroicons arranged in a grid pattern around the title text](https://raw.githubusercontent.com/Rails-Designer/rails_icons/HEAD/.github/cover.jpg)
+![Rails Icons - A collection of icons from popular libraries like Feather, Lucide and Heroicons arranged in a grid pattern around the title text](https://raw.githubusercontent.com/Rails-Designer/rails_icons/HEAD/.github/cover.jpg)
 
 ```erb
 # Using the default icon library
@@ -254,11 +254,39 @@ rails generate rails_icons:sync --library=my_icons
 ```
 
 
+## Herb linter
+
+[Herb](https://herb-tools.dev) can validate `icon` calls in your views. Generate the rule and manifest, then commit both:
+
+```bash
+rails generate rails_icons:herb
+```
+
+This writes `.herb/icons.json` (library and variant paths plus configured defaults) and `.herb/rules/rails-icons.mjs` (the custom rule Herb loads automatically). Run the linter with `npx`:
+
+```bash
+npx @herb-tools/linter app/views
+```
+
+Or use the `herb` gem, which delegates to `@herb-tools/linter` and needs Node.js:
+
+```bash
+bundle exec herb lint app/views
+```
+
+The rule reports unknown icon names, libraries and variants with suggestions. It resolves `library:`, `from:` and `variant:`, skips dynamic values and uses the configured defaults. Missing icons fail the linter and CI by default. It also runs in the [Herb language server](https://herb-tools.dev/projects/language-server).
+
+Re-run the generator after changing libraries, variants or defaults and after upgrading Rails Icons. Adding SVG files needs no regeneration. Set the framework in `.herb.yml`:
+
+```yaml
+framework: actionview
+```
+
+To report warnings instead of errors, set `linter.rules.rails-icons.severity: warning`. Requires `@herb-tools/linter` 0.8 or later.
+
+
 ## Projects using Rails Icons
 
-- [Rails Designer UI Components](https://railsdesigner.com/components/) — The first professionally-designed UI components library for Ruby on Rails apps
-- [Chirp Form](https://chirpform.com/) — Add forms to any site. Display responses anywhere
-- [Seal Static](https://sealstatic.com/) — Host sites for every need
 - [Spinal CMS](https://spinalcms.com/) — Minimal and beautiful CMS for static site generators
 
 
