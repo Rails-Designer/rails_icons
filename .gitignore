@@ -8,3 +8,7 @@
 /tmp/
 .DS_Store
 test/dummy/log/*.log
+
+# Ignore local dev environment overrides
+mise.local.toml
+.devcontainer/devcontainer.local.json

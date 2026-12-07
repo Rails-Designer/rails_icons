@@ -1,0 +1,7 @@
+{
+  "name": "perron",
+  "image": "ghcr.io/rails-designer/devcontainer-ruby:ruby-3.4@sha256:a8b57e0d96bc65f145cffc662f72b4608ab37bf7c84b41b50e432334cf199cbe",
+  "remoteUser": "dev",
+  "postCreateCommand": "bundle install",
+  "forwardPorts": [3000]
+}
